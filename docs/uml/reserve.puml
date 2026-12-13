@@ -1,0 +1,27 @@
+@startuml
+participant "s : ReservationService" as S
+participant "c : Catalog" as C
+participant "b : Book" as B
+participant "m : Member" as M
+participant "r : Reservation" as R
+participant "ml : Mailer" as ML
+
+S -> C : findBook(isbn)
+C --> S : b
+
+S -> B : availableCopies()
+B --> S : n
+
+alt n > 0
+    S --> S : Optional.empty()
+else n = 0
+    S -> M : reserve(b, today)
+
+    create R
+    M -> R : <<create>> Reservation(m, b, today)
+
+    S ->> ML : sendConfirmation(m, b)
+
+    S --> S : Optional.of(r)
+end
+@enduml

@@ -1,0 +1,34 @@
+
+@startuml
+
+actor Librarian
+participant "LoanService" as S
+participant "MemberRegistry" as MR
+participant "Catalog" as C
+participant "Member" as M
+participant "Copy" as CP
+participant "Loan" as L
+
+Librarian -> S : lendCopy(memberNumber, inventoryNumber)
+
+activate S
+
+S -> MR : find(memberNumber)
+MR --> S : M
+
+S -> C : findCopy(inventoryNumber)
+C --> S : CP
+
+S -> M : borrow(CP, today())
+activate M
+
+create L
+M -> L : Loan(M, CP, today())
+
+L --> M : loan
+deactivate M
+
+S --> Librarian : loan
+deactivate S
+
+@enduml

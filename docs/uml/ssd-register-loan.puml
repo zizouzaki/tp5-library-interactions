@@ -1,0 +1,7 @@
+@startuml
+actor Librarian
+participant ":LoanService" as S
+
+Librarian -> S : lendCopy(memberNumber, inventoryNumber)
+S --> Librarian : loan
+@enduml

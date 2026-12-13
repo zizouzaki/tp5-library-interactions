@@ -1,4 +1,3 @@
-
 package library.model;
 
 import java.util.ArrayList;
@@ -40,15 +39,19 @@ public class Book {
 
     void addReservation(Reservation reservation) {
         reservations.add(reservation);
+
         reservations.sort((r1, r2) ->
                 r1.getDate().compareTo(r2.getDate()));
     }
 
     public Reservation firstReservation() {
-        if (reservations.isEmpty()) {
-            return null;
+        for (Reservation reservation : reservations) {
+            if (reservation.getStatus() == ReservationStatus.WAITING) {
+                return reservation;
+            }
         }
-        return reservations.get(0);
+
+        return null;
     }
 
     public int availableCopies() {

@@ -1,25 +1,45 @@
-
 package library.model;
 
 import java.time.LocalDate;
 
 public class Reservation {
 
-    private LocalDate date;
     private Member member;
     private Book book;
+    private LocalDate date;
+    private ReservationStatus status;
 
-    Reservation(Member member, Book book, LocalDate date) {
+    public Reservation(Member member, Book book, LocalDate date) {
         this.member = member;
         this.book = book;
         this.date = date;
+        this.status = ReservationStatus.WAITING;
 
         member.addReservation(this);
         book.addReservation(this);
     }
 
-    public LocalDate getDate() {
-        return date;
+    public void copyReturned() {
+        if (status == ReservationStatus.WAITING) {
+            status = ReservationStatus.AVAILABLE;
+        }
+    }
+
+    public void cancel() {
+        if (isOpen()) {
+            status = ReservationStatus.CANCELLED;
+        }
+    }
+
+    public void fulfill() {
+        if (status == ReservationStatus.AVAILABLE) {
+            status = ReservationStatus.FULFILLED;
+        }
+    }
+
+    public boolean isOpen() {
+        return status == ReservationStatus.WAITING
+                || status == ReservationStatus.AVAILABLE;
     }
 
     public Member getMember() {
@@ -28,5 +48,13 @@ public class Reservation {
 
     public Book getBook() {
         return book;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public ReservationStatus getStatus() {
+        return status;
     }
 }

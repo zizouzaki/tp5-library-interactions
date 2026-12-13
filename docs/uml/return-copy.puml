@@ -1,0 +1,34 @@
+@startuml
+participant "s : LoanService" as S
+participant "c : Catalog" as C
+participant "cp : Copy" as CP
+participant "l : Loan" as L
+participant "m : Member" as M
+participant "r : Reservation" as R
+participant "ml : Mailer" as ML
+
+S -> C : findCopy(inventoryNumber)
+C --> S : cp
+
+S -> CP : getCurrentLoan()
+CP --> S : l
+
+S -> L : close(today)
+
+S -> L : isLate(today)
+L --> S : late
+
+opt late
+    S -> L : getMember()
+    L --> S : m
+    S -> M : suspend(today + 7 days)
+end
+
+S -> CP : firstReservation()
+CP --> S : r
+
+opt r != null
+    S -> R : copyReturned()
+    S ->> ML : notifyAvailable(r)
+end
+@enduml

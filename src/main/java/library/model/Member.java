@@ -1,4 +1,3 @@
-
 package library.model;
 
 import java.time.LocalDate;
@@ -15,17 +14,35 @@ public abstract class Member {
     private List<Loan> loans;
     private List<Reservation> reservations;
 
+    private LocalDate suspendedUntil;
+
     public Member(String memberNumber, String name, String email) {
         this.memberNumber = memberNumber;
         this.name = name;
         this.email = email;
+
         this.loans = new ArrayList<>();
         this.reservations = new ArrayList<>();
     }
 
     public abstract int maxLoans();
 
-    public boolean canBorrow() {
+    public void suspend(LocalDate until) {
+        if (suspendedUntil == null || until.isAfter(suspendedUntil)) {
+            suspendedUntil = until;
+        }
+    }
+
+    public boolean isSuspended(LocalDate today) {
+        return suspendedUntil != null
+                && today.isBefore(suspendedUntil);
+    }
+
+    public boolean canBorrow(LocalDate today) {
+        if (isSuspended(today)) {
+            return false;
+        }
+
         int count = 0;
 
         for (Loan loan : loans) {
@@ -38,14 +55,31 @@ public abstract class Member {
     }
 
     public Loan borrow(Copy copy, LocalDate date) {
-        if (!canBorrow() || !copy.isAvailable()) {
+        if (!canBorrow(date) || !copy.isAvailable()) {
             throw new IllegalStateException("Cannot borrow this copy");
         }
 
-        return new Loan(this, copy, date);
+        Loan loan = new Loan(this, copy, date);
+
+        for (Reservation reservation : reservations) {
+            if (reservation.getBook() == copy.getBook()
+                    && reservation.getStatus() == ReservationStatus.AVAILABLE) {
+                reservation.fulfill();
+                break;
+            }
+        }
+
+        return loan;
     }
 
     public Reservation reserve(Book book, LocalDate date) {
+        for (Reservation reservation : reservations) {
+            if (reservation.getBook() == book && reservation.isOpen()) {
+                throw new IllegalStateException(
+                        "You already have an open reservation");
+            }
+        }
+
         return new Reservation(this, book, date);
     }
 

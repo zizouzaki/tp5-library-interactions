@@ -1,4 +1,3 @@
-
 package library.model;
 
 import java.time.LocalDate;
@@ -23,12 +22,17 @@ public class Loan {
     }
 
     public void close(LocalDate date) {
+        if (returnDate != null) {
+            throw new IllegalStateException("Loan is already closed");
+        }
+
         returnDate = date;
         copy.closeLoan();
     }
 
     public boolean isLate(LocalDate today) {
-        return returnDate == null && today.isAfter(dueDate);
+        return today.isAfter(dueDate)
+                && (returnDate == null || returnDate.isAfter(dueDate));
     }
 
     boolean isActive() {

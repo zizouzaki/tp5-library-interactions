@@ -1,4 +1,3 @@
-
 package library.model;
 
 import java.util.ArrayList;
@@ -10,6 +9,7 @@ public class Copy {
     private String inventoryNumber;
     private CopyStatus status;
     private Book book;
+
     private List<Loan> loans;
     private Loan currentLoan;
 
@@ -63,5 +63,9 @@ public class Copy {
 
     public List<Loan> getLoans() {
         return Collections.unmodifiableList(loans);
+    }
+
+    public Reservation firstReservation() {
+        return book.firstReservation();
     }
 }

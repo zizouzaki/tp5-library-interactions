@@ -1,0 +1,22 @@
+@startuml
+participant "s : LoanService" as S
+participant "r : MemberRegistry" as R
+participant "c : Catalog" as C
+participant "m : Member" as M
+participant "cp : Copy" as CP
+participant "l : Loan" as L
+
+S -> R : find(memberNumber)
+R --> S : m
+
+S -> C : findCopy(inventoryNumber)
+C --> S : cp
+
+S -> M : borrow(cp, today)
+
+create L
+M -> L : <<create>> Loan(m, cp, today)
+
+M --> S : l
+S --> S : return l
+@enduml
